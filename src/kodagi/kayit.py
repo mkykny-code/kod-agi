@@ -88,7 +88,7 @@ def _hucre(metin):
     return " ".join(metin.split()).replace("|", "\\|")
 
 
-def katalog(projeler):
+def katalog(projeler, dil=None):
     satirlar = [
         "# Proje kataloğu",
         "",
@@ -97,6 +97,8 @@ def katalog(projeler):
         "| Proje | Açıklama | Dil | Durum | Bağımlılıklar |",
         "| --- | --- | --- | --- | --- |",
     ]
+    if dil is not None:
+        projeler = [p for p in projeler if p["dil"].casefold() == dil.casefold()]
     for p in sorted(projeler, key=lambda p: p["ad"].casefold()):
         bagimliliklar = ", ".join(p.get("bagimliliklar", [])) or "yok"
         satirlar.append(

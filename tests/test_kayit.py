@@ -52,6 +52,32 @@ def test_katalog_siralar_ve_kacirir():
     assert "x \\| y z" in metin
 
 
+def test_katalog_dil_filtresi():
+    projeler = [
+        proje("a", dil="Python"),
+        proje("b", dil="JavaScript"),
+        proje("c", dil="python"),
+    ]
+    metin = katalog(projeler, dil="Python")
+    assert "[a]" in metin
+    assert "[c]" in metin
+    assert "[b]" not in metin
+
+
+def test_katalog_dil_yoksa_tum_projeler():
+    projeler = [proje("a", dil="Python"), proje("b", dil="JavaScript")]
+    metin = katalog(projeler)
+    assert "[a]" in metin
+    assert "[b]" in metin
+
+
+def test_katalog_dil_bulunamazsa_bos_tablo():
+    projeler = [proje("a", dil="Python")]
+    metin = katalog(projeler, dil="Java")
+    assert "| Proje |" in metin
+    assert "[a]" not in metin
+
+
 def test_komutlar(tmp_path):
     kayit, cikti = tmp_path / "p.json", tmp_path / "K.md"
     secenek = ["--kayit", str(kayit), "--cikti", str(cikti)]
@@ -62,3 +88,13 @@ def test_komutlar(tmp_path):
     assert main(["kontrol", *secenek]) == 1
     assert main(["katalog", *secenek]) == 0
     assert main(["kontrol", *secenek]) == 0
+
+
+def test_dil_secenegi_sadece_katalog_ile(tmp_path):
+    kayit, cikti = tmp_path / "p.json", tmp_path / "K.md"
+    secenek = ["--kayit", str(kayit), "--cikti", str(cikti), "--dil", "Python"]
+    kayit.write_text(json.dumps([proje()]), encoding="utf-8")
+
+    assert main(["dogrula", *secenek]) == 1
+    assert main(["kontrol", *secenek]) == 1
+    assert main(["katalog", *secenek]) == 0
