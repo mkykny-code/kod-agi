@@ -62,6 +62,22 @@ python -m kodagi.modeller karsilastir "Bu hatanın nedeni ne olabilir?"
 
 Özel veya gizli bilgi gönderme. Bazı ücretsiz servisler yazılanları ürün geliştirmede kullanabilir.
 
+## Ücretsiz kod incelemesi
+
+Her PR'ı anahtarsız modeller okur ve bulduklarını tek yorumda toplar. PR güncellenince yorum da güncellenir.
+
+- Kod değiştirmez, onay vermez, birleştirmez.
+- PR'daki kodu çalıştırmaz, yalnızca değişikliği metin olarak okur.
+- Taslak PR'larda ve gizli repolarda çalışmaz.
+
+Kendi değişikliğini PR açmadan da inceletebilirsin:
+
+```bash
+git diff | python -m kodagi.incele
+```
+
+Bu komut değişikliğini dış servislere gönderir. Gizli kodda kullanma.
+
 ## Geliştirme
 
 Python 3.10 veya üstü gerekir.
