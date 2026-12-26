@@ -1,12 +1,12 @@
 # PR'ları anahtarsız modellerle inceler ve tek bir yorumu güncel tutar.
 #
-# pull_request_target, fork'lardan gelen PR'lara da yorum yazabilmek için gerekli.
-# GÜVENLİK: PR'ın kodu burada asla checkout edilmemeli veya çalıştırılmamalı.
+# Fork'lardan gelen PR'larda GitHub yalnızca okuma izni verir. Orada yorum
+# yazılamaz, inceleme çalışmanın özet sayfasında görünür.
 # Checkout ana dalı alır, PR yalnızca fark metni olarak okunur.
 name: Ücretsiz inceleme
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
 
 concurrency:
@@ -43,7 +43,10 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m kodagi.incele < "$RUNNER_TEMP/fark.txt" > "$RUNNER_TEMP/yorum.md"
+      - name: Özete yaz
+        run: cat "$RUNNER_TEMP/yorum.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Yorumu yaz veya güncelle
+        if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
