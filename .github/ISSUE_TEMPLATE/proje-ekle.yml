@@ -1,0 +1,23 @@
+name: Ağa proje ekle
+description: Projeni Kod Ağı kataloğuna öner
+title: "Proje: "
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Repo
+      placeholder: sahip/ad
+    validations:
+      required: true
+  - type: textarea
+    id: aciklama
+    attributes:
+      label: Proje ne yapıyor?
+    validations:
+      required: true
+  - type: input
+    id: dil
+    attributes:
+      label: Ana programlama dili
+    validations:
+      required: true

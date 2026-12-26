@@ -1,0 +1,36 @@
+# Bakımcı bir issue'ya "ajan" etiketi eklediğinde çalışır.
+# Ajan kodu ayrı bir dala yazar, PR'ı insan açar.
+name: Ajan kodla
+
+on:
+  issues:
+    types: [labeled]
+
+concurrency:
+  group: ajan-issue-${{ github.event.issue.number }}
+
+jobs:
+  kodla:
+    if: vars.AJANLAR_ACIK == 'true' && github.event.label.name == 'ajan'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[test]"
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          label_trigger: ajan
+          claude_args: |
+            --max-turns 30
+            --allowedTools "Bash(python -m pytest:*),Bash(python -m kodagi:*)"

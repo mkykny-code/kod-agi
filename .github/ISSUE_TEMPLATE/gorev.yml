@@ -1,0 +1,17 @@
+name: Görev veya hata
+description: Yeni özellik, iyileştirme veya hata bildirimi
+body:
+  - type: textarea
+    id: sorun
+    attributes:
+      label: Ne gerekiyor?
+      description: Hataysa ne beklediğini, ne olduğunu ve nasıl tekrarlandığını yaz.
+    validations:
+      required: true
+  - type: textarea
+    id: kabul
+    attributes:
+      label: Ne zaman bitmiş sayılır?
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
