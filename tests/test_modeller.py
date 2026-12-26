@@ -16,14 +16,21 @@ from kodagi.modeller import (
 
 @pytest.fixture
 def sunucu():
-    """/iyi yanıt verir, /dolu 429 döndürür, /bozuk geçersiz JSON döndürür."""
+    """/iyi yanıt verir, /dolu 429 döndürür, /bozuk geçersiz JSON döndürür.
+
+    /birkez ilk istekte 429 döndürür, sonra yanıt verir.
+    """
     gelen = []
 
     class Isleyici(BaseHTTPRequestHandler):
         def do_POST(self):
             govde = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             gelen.append((self.path, self.headers["Authorization"], govde))
-            self.send_response(429 if self.path.startswith("/dolu") else 200)
+            ilk = [yol for yol, *_ in gelen].count(self.path) == 1
+            dolu = self.path.startswith("/dolu") or (
+                self.path.startswith("/birkez") and ilk
+            )
+            self.send_response(429 if dolu else 200)
             self.end_headers()
             if self.path.startswith("/bozuk"):
                 self.wfile.write(b"<html>")
@@ -66,10 +73,29 @@ def test_karsilastir_hatayi_ayri_gosterir(sunucu):
         Saglayici("bir", f"{adres}/iyi", "m", "A"),
         Saglayici("iki", f"{adres}/dolu", "m", "B"),
     ]
-    assert karsilastir("selam", ORTAM, liste) == [
+    assert karsilastir("selam", ORTAM, liste, bekleme=0) == [
         ("bir", "merhaba"),
         ("iki", "[HATA] sınır doldu (HTTP 429)"),
     ]
+
+
+def test_sinir_dolunca_bekleyip_bir_kez_daha_dener(sunucu, monkeypatch):
+    adres, gelen = sunucu
+    beklenen = []
+    monkeypatch.setattr("kodagi.modeller.time.sleep", beklenen.append)
+    liste = [
+        Saglayici("bir", f"{adres}/birkez", "m", "A"),
+        Saglayici("iki", f"{adres}/dolu", "m", "B"),
+        Saglayici("uc", f"{adres}/bozuk", "m", "C"),
+    ]
+    assert karsilastir("selam", ORTAM, liste, bekleme=7) == [
+        ("bir", "merhaba"),
+        ("iki", "[HATA] sınır doldu (HTTP 429)"),
+        ("uc", "[HATA] beklenmeyen yanıt"),
+    ]
+    assert beklenen == [7, 7]
+    yollar = [yol.split("/")[1] for yol, *_ in gelen]
+    assert sorted(yollar) == ["birkez", "birkez", "bozuk", "dolu", "dolu"]
 
 
 def test_baglanti_hatasi():
