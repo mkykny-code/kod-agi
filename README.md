@@ -56,7 +56,8 @@ python -m kodagi.modeller karsilastir "Bu hatanın nedeni ne olabilir?"
 | OpenRouter | `OPENROUTER_API_KEY` |
 | Cloudflare | `CLOUDFLARE_API_TOKEN` ve `CLOUDFLARE_ACCOUNT_ID` |
 | Gemini | `GEMINI_API_KEY` |
-| OVHcloud | gerekmez |
+| OVHcloud (GPT-OSS, Qwen, Llama) | gerekmez |
+| Kilo (yazılanlar kaydedilebilir) | gerekmez |
 | Ollama (kendi bilgisayarın) | `KODAGI_OLLAMA_MODEL` |
 
 Özel veya gizli bilgi gönderme. Bazı ücretsiz servisler yazılanları ürün geliştirmede kullanabilir.

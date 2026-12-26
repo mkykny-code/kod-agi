@@ -74,6 +74,24 @@ SAGLAYICILAR = (
         not_="anahtarsız, dakikada 2 istek",
     ),
     Saglayici(
+        "ovhqwen",
+        "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+        "Qwen3.5-397B-A17B",
+        not_="anahtarsız, dakikada 2 istek",
+    ),
+    Saglayici(
+        "ovhllama",
+        "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+        "Meta-Llama-3_3-70B-Instruct",
+        not_="anahtarsız, dakikada 2 istek",
+    ),
+    Saglayici(
+        "kilo",
+        "https://ai-gateway.kilo.ai/api/v1",
+        "kilo-auto/free",
+        not_="anahtarsız, saatte 200 istek, yazdıkların kaydedilebilir",
+    ),
+    Saglayici(
         "ollama",
         "http://localhost:11434/v1",
         "",

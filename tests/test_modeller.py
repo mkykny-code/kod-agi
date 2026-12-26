@@ -82,12 +82,13 @@ def test_yalniz_ayarli_olanlar_hazir():
     def adlar(ortam):
         return [s.ad for s in hazir_olanlar(ortam)]
 
-    assert adlar({}) == ["ovhcloud"]
+    anahtarsiz = ["ovhcloud", "ovhqwen", "ovhllama", "kilo"]
+    assert adlar({}) == anahtarsiz
     assert adlar({"NVIDIA_API_KEY": "x", "CLOUDFLARE_API_TOKEN": "x"}) == [
         "nvidia",
-        "ovhcloud",
+        *anahtarsiz,
     ]
-    assert adlar({"KODAGI_OLLAMA_MODEL": "x"}) == ["ovhcloud", "ollama"]
+    assert adlar({"KODAGI_OLLAMA_MODEL": "x"}) == [*anahtarsiz, "ollama"]
     with pytest.raises(ModelHatasi, match="servis yok"):
         sor("selam", {}, [])
 
