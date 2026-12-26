@@ -17,7 +17,15 @@ def main(argv=None):
     )
     ayristirici.add_argument("--kayit", default="projects.json")
     ayristirici.add_argument("--cikti", default="KATALOG.md")
+    ayristirici.add_argument("--dil", default=None)
     secenek = ayristirici.parse_args(argv)
+
+    if secenek.dil is not None and secenek.komut != "katalog":
+        print(
+            f"--dil seçeneği yalnızca 'katalog' komutuyla kullanılabilir",
+            file=sys.stderr,
+        )
+        return 1
 
     try:
         projeler = kayit.oku(secenek.kayit)
@@ -32,7 +40,7 @@ def main(argv=None):
 
     cikti = Path(secenek.cikti)
     if secenek.komut == "katalog":
-        cikti.write_text(kayit.katalog(projeler), encoding="utf-8")
+        cikti.write_text(kayit.katalog(projeler, secenek.dil), encoding="utf-8")
         print(f"{cikti} yazıldı")
     elif secenek.komut == "kontrol":
         mevcut = cikti.read_text(encoding="utf-8") if cikti.exists() else ""
