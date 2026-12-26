@@ -69,6 +69,7 @@ Her PR'ı anahtarsız modeller okur ve bulduklarını tek yorumda toplar. PR gü
 - Kod değiştirmez, onay vermez, birleştirmez.
 - PR'daki kodu çalıştırmaz, yalnızca değişikliği metin olarak okur.
 - Taslak PR'larda ve gizli repolarda çalışmaz.
+- Fork'lardan gelen PR'lara yorum yazamaz. İnceleme, Actions sekmesindeki çalışma özetinde görünür.
 
 Kendi değişikliğini PR açmadan da inceletebilirsin:
 
