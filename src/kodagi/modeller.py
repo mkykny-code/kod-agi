@@ -155,6 +155,17 @@ def cagir(saglayici, soru, ortam=None, sure=120):
     return metin
 
 
+def dene(saglayici, soru, ortam=None, bekleme=SINIR_BEKLEMESI, sure=120):
+    """Servisi çağırır, sınırı doluysa bekleyip bir kez daha dener."""
+    try:
+        return cagir(saglayici, soru, ortam, sure)
+    except ModelHatasi as hata:
+        if not hata.sinir_doldu:
+            raise
+    time.sleep(bekleme)
+    return cagir(saglayici, soru, ortam, sure)
+
+
 def sor(soru, ortam=None, saglayicilar=SAGLAYICILAR):
     """İlk başarılı yanıtı döndürür: (servis adı, metin, önceki hatalar)."""
     hatalar = []
@@ -177,18 +188,9 @@ def karsilastir(
     if not hazir:
         raise ModelHatasi("kullanılabilir servis yok")
 
-    def dene(s):
-        try:
-            return cagir(s, soru, ortam)
-        except ModelHatasi as hata:
-            if not hata.sinir_doldu:
-                raise
-        time.sleep(bekleme)
-        return cagir(s, soru, ortam)
-
     def tek(s):
         try:
-            return s.ad, dene(s)
+            return s.ad, dene(s, soru, ortam, bekleme)
         except ModelHatasi as hata:
             return s.ad, f"[HATA] {hata}"
 

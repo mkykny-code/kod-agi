@@ -79,6 +79,16 @@ git diff | python -m kodagi.incele
 
 Bu komut değişikliğini dış servislere gönderir. Gizli kodda kullanma.
 
+## Ücretsiz kod yazan ajan
+
+Bir issue'ya `ajan` etiketi eklenince anahtarsız modeller çözümü yazar. Testler geçerse kod ayrı bir dala yüklenir ve issue'ya PR açma bağlantısı yazılır.
+
+- Etiketi yalnızca repoda yetkisi olanlar ekleyebilir. Eklemeden önce issue'nun tamamını oku.
+- `main` dalına dokunmaz, PR açmaz, birleştirmez.
+- `.github/`, `CLAUDE.md`, `pyproject.toml`, `LICENSE` ve kendi kodunu değiştiremez.
+- Testlerden geçen bir çözüm bulamazsa kod yüklemez, nedenini issue'ya yazar.
+- Küçük ve açık yazılmış görevlerde iyi çalışır. Yeniden denemek için etiketi kaldırıp tekrar ekle.
+
 ## Geliştirme
 
 Python 3.10 veya üstü gerekir.
