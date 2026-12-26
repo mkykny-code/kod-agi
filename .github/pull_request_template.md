@@ -1,6 +1,6 @@
 ## Ne değişti, neden?
 
-Kapattığı issue: #
+Closes #
 
 ## Kontrol
 
