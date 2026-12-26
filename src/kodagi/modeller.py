@@ -6,6 +6,7 @@ tanımlı veya anahtar istemeyen servisler çağrılır. Bir servis hata verirse
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -101,7 +102,13 @@ SAGLAYICILAR = (
 
 
 class ModelHatasi(Exception):
-    pass
+    def __init__(self, mesaj, sinir_doldu=False):
+        super().__init__(mesaj)
+        self.sinir_doldu = sinir_doldu
+
+
+# Anahtarsız servislerin çoğu dakikalık sınır koyar.
+SINIR_BEKLEMESI = 40  # saniye
 
 
 def hazir_olanlar(ortam=None, saglayicilar=SAGLAYICILAR):
@@ -136,7 +143,9 @@ def cagir(saglayici, soru, ortam=None, sure=120):
             404: "model bulunamadı",
             429: "sınır doldu",
         }.get(hata.code, "servis hatası")
-        raise ModelHatasi(f"{neden} (HTTP {hata.code})") from None
+        raise ModelHatasi(
+            f"{neden} (HTTP {hata.code})", sinir_doldu=hata.code == 429
+        ) from None
     except OSError as hata:
         raise ModelHatasi(f"bağlanılamadı: {hata}") from None
     except (ValueError, KeyError, IndexError, TypeError):
@@ -157,15 +166,29 @@ def sor(soru, ortam=None, saglayicilar=SAGLAYICILAR):
     raise ModelHatasi("; ".join(hatalar) or "kullanılabilir servis yok")
 
 
-def karsilastir(soru, ortam=None, saglayicilar=SAGLAYICILAR):
-    """Aynı soruyu hazır olan bütün servislere aynı anda sorar."""
+def karsilastir(
+    soru, ortam=None, saglayicilar=SAGLAYICILAR, bekleme=SINIR_BEKLEMESI
+):
+    """Aynı soruyu hazır olan bütün servislere aynı anda sorar.
+
+    Sınırı dolan servis, bekleme süresinden sonra bir kez daha denenir.
+    """
     hazir = hazir_olanlar(ortam, saglayicilar)
     if not hazir:
         raise ModelHatasi("kullanılabilir servis yok")
 
+    def dene(s):
+        try:
+            return cagir(s, soru, ortam)
+        except ModelHatasi as hata:
+            if not hata.sinir_doldu:
+                raise
+        time.sleep(bekleme)
+        return cagir(s, soru, ortam)
+
     def tek(s):
         try:
-            return s.ad, cagir(s, soru, ortam)
+            return s.ad, dene(s)
         except ModelHatasi as hata:
             return s.ad, f"[HATA] {hata}"
 
