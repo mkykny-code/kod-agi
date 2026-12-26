@@ -39,6 +39,28 @@ jobs:
     uses: mkykny-code/kod-agi/.github/workflows/ortak-python-ci.yml@main
 ```
 
+## Ücretsiz modeller
+
+```bash
+python -m kodagi.modeller durum
+python -m kodagi.modeller sor "Python'da liste nasıl ters çevrilir?"
+python -m kodagi.modeller karsilastir "Bu hatanın nedeni ne olabilir?"
+```
+
+`sor` ilk çalışan servisin yanıtını verir, sınır dolarsa sıradakine geçer. `karsilastir` hepsine birden sorar.
+
+| Servis | Ortam değişkeni |
+| --- | --- |
+| NVIDIA (yalnızca deneme ve geliştirme) | `NVIDIA_API_KEY` |
+| Groq | `GROQ_API_KEY` |
+| OpenRouter | `OPENROUTER_API_KEY` |
+| Cloudflare | `CLOUDFLARE_API_TOKEN` ve `CLOUDFLARE_ACCOUNT_ID` |
+| Gemini | `GEMINI_API_KEY` |
+| OVHcloud | gerekmez |
+| Ollama (kendi bilgisayarın) | `KODAGI_OLLAMA_MODEL` |
+
+Özel veya gizli bilgi gönderme. Bazı ücretsiz servisler yazılanları ürün geliştirmede kullanabilir.
+
 ## Geliştirme
 
 Python 3.10 veya üstü gerekir.
