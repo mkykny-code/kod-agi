@@ -1,0 +1,56 @@
+# PR'ları anahtarsız modellerle inceler ve tek bir yorumu güncel tutar.
+#
+# pull_request_target, fork'lardan gelen PR'lara da yorum yazabilmek için gerekli.
+# GÜVENLİK: PR'ın kodu burada asla checkout edilmemeli veya çalıştırılmamalı.
+# Checkout ana dalı alır, PR yalnızca fark metni olarak okunur.
+name: Ücretsiz inceleme
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+concurrency:
+  group: ucretsiz-incele-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  incele:
+    # Gizli repodaki kod dış servislere gönderilmez.
+    if: ${{ !github.event.pull_request.draft && !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Farkı al
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$REPO/pulls/$PR" -H "Accept: application/vnd.github.diff" > "$RUNNER_TEMP/fark.txt"
+      - name: İncele
+        env:
+          PYTHONPATH: src
+        run: python -m kodagi.incele < "$RUNNER_TEMP/fark.txt" > "$RUNNER_TEMP/yorum.md"
+      - name: Yorumu yaz veya güncelle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          eski=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- kodagi-inceleme -->"))) | .id' | head -n 1)
+          if [ -n "$eski" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$eski" -F body=@"$RUNNER_TEMP/yorum.md" --silent
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -F body=@"$RUNNER_TEMP/yorum.md" --silent
+          fi
