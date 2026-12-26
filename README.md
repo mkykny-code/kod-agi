@@ -85,7 +85,7 @@ Bir issue'ya `ajan` etiketi eklenince anahtarsız modeller çözümü yazar. Tes
 
 - Etiketi yalnızca repoda yetkisi olanlar ekleyebilir. Eklemeden önce issue'nun tamamını oku.
 - `main` dalına dokunmaz, PR açmaz, birleştirmez.
-- `.github/`, `CLAUDE.md`, `pyproject.toml`, `LICENSE` ve kendi kodunu değiştiremez.
+- `.github/`, `CLAUDE.md`, `pyproject.toml`, `LICENSE`, test ayar dosyaları ve ajanların kodunu değiştiremez.
 - Testlerden geçen bir çözüm bulamazsa kod yüklemez, nedenini issue'ya yazar.
 - Küçük ve açık yazılmış görevlerde iyi çalışır. Yeniden denemek için etiketi kaldırıp tekrar ekle.
 

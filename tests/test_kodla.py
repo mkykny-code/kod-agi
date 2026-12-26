@@ -62,6 +62,12 @@ MODELLER = [Saglayici("bir", "http://x", "m"), Saglayici("iki", "http://x", "m")
         "./CLAUDE.md",
         "pyproject.toml",
         "src//kodagi/kodla.py",
+        "src/kodagi/incele.py",
+        "src/kodagi/modeller.py",
+        "conftest.py",
+        "tests/conftest.py",
+        "pytest.ini",
+        "setup.cfg",
         "src",
         "",
     ],
@@ -169,10 +175,11 @@ def test_testler_is_akisi_degiskenlerini_gormez(repo, monkeypatch):
     (repo / "tests/test_o.py").write_text(
         "import os\ndef test_o():\n    assert 'GITHUB_OUTPUT' not in os.environ, 'SIZDI'\n"
     )
-    with pytest.raises(KodlamaHatasi) as hata:  # kodagi paketi bu repoda yok
+    # Bu repoda projects.json yok: testler geçse de "kodagi kontrol" başarısız olur.
+    with pytest.raises(KodlamaHatasi) as hata:
         kodla.testleri_calistir(repo)
     assert "SIZDI" not in str(hata.value)
-    assert "kodagi" in str(hata.value)
+    assert "test_o" not in str(hata.value)
 
 
 def _uygula(repo, tmp_path_factory, monkeypatch, sonuc):
